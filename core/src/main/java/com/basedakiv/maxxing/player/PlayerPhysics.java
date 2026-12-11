@@ -33,6 +33,15 @@ public class PlayerPhysics {
 
     }
 
+    public void update(Vector2 position, float delta){
+        if (!grounded){
+            velocity.y -= gravity * delta;
+        }
+        position.x += velocity.x * delta;
+        position.y += velocity.y *delta;
+    }
+
+
     public void setGrounded(boolean grounded){
         this.grounded =grounded;
         if (grounded && velocity.y < 0f ) {
@@ -48,4 +57,5 @@ public class PlayerPhysics {
         return velocity;
     }
 
+    }
  //----
