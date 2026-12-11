@@ -12,6 +12,7 @@ public class Player {
     public Player(float x, float y) {
         this.x = x;
         this.y = y;
+
     }
     public void move(float deltaTime) {
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
