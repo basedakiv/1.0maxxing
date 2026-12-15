@@ -1,4 +1,4 @@
-package com.basedakiv.maxxing.entities.background;
+package com.game.maxxing.entities.background;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -9,23 +9,23 @@ public class Background {
     private final Color fallbackColor;
     private final Texture texture;
 
-    // Вариант 1: только цвет (как было раньше)
+    // color of background
     public Background(Color color) {
         this.fallbackColor = color;
         this.texture = null;
     }
 
-    // Вариант 2: картинка + цвет на случай, если нужна заливка
+    // color with image
     public Background(String imagePathInAssets, Color fallbackColor) {
         this.fallbackColor = fallbackColor != null ? fallbackColor : Color.GREEN;
         this.texture = new Texture(imagePathInAssets);
     }
 
     public void render(SpriteBatch batch, float width, float height) {
-        // Сначала заливаем цветом (если картинка с прозрачностью или не задана — цвет будет виден)
+        // заливка цветом
         ScreenUtils.clear(fallbackColor);
 
-        // Если задана картинка — рисуем её поверх фона
+        // картинка поверх фона
         if (texture != null) {
             batch.begin();
             batch.draw(texture, 0, 0, width, height);

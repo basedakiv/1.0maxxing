@@ -1,4 +1,4 @@
-package com.basedakiv.maxxing.player;
+package com.game.maxxing.player;
 
 import com.badlogic.gdx.math.Vector2;
 

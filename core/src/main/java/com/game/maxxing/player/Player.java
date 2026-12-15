@@ -1,0 +1,60 @@
+package com.game.maxxing.player;
+
+import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import com.game.maxxing.entities.GameObject;
+
+public class Player extends GameObject {
+    private static final float SCALE = 1 / 32f;
+    private static final float SPEED = 2f;
+    private static final float LIFE = 5f;
+    private static final float ATTACK_COOLDOWN = 1.6f;
+
+    private final Vector2 moveDirection = new Vector2(0, 0);
+    private final Vector2 lastDirection = new Vector2(1, 0); // used for attacks; default is right
+    private float life = LIFE;
+    private final Viewport gameViewport;
+
+
+    public Player(float x, float y, Viewport gameViewport, Texture texture) {
+        super(x, y, texture.getWidth() * SCALE, texture.getHeight() * SCALE, texture);
+        reset(x, y);
+        this.gameViewport = gameViewport;
+    }
+
+    public void reset(float x, float y) {
+        rect.setPosition(x, y);
+        life = LIFE;
+    }
+
+    @Override
+    public void update(float deltaTime) {
+        // Move player
+        move(deltaTime);
+    }
+
+    private void move(float deltaTime) {
+        if (moveDirection.isZero()) return;
+
+        float newX = rect.getX() + moveDirection.x * SPEED * deltaTime;
+        float newY = rect.getY() + moveDirection.y * SPEED * deltaTime;
+
+//        // Clamp to screen bounds
+//        newX = Math.clamp(newX, 0, gameViewport.getWorldWidth() - rect.getWidth());
+//        newY = Math.clamp(newY, 0, gameViewport.getWorldHeight() - rect.getHeight());
+
+        rect.setPosition(newX, newY);
+    }
+
+    public void changeDirection(Vector2 direction) {
+        if (!direction.isZero()) {
+            lastDirection.set(direction);
+        }
+        moveDirection.set(direction);
+    }
+
+}
