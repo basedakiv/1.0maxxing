@@ -1,4 +1,4 @@
-package Player;
+package com.game.maxxing.Player;
 
 /**
  * The three looksmaxing tiers of the player. Each tier has its own folder of

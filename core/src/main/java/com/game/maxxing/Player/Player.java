@@ -1,11 +1,10 @@
-package Player;
+package com.game.maxxing.Player;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Vector2;
 import com.game.maxxing.effects.DamageEffect;
-import com.game.maxxing.entities.GameObject;
 import com.game.maxxing.physics.CollisionManager;
 import com.game.maxxing.physics.PhysicsComponent;
 

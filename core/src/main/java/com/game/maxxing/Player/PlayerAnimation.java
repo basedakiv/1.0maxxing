@@ -1,4 +1,4 @@
-package Player;
+package com.game.maxxing.player;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
@@ -53,21 +53,31 @@ public class PlayerAnimation implements Disposable {
     }
 
     private final Map<PlayerSkin, Map<Action, Animation<TextureRegion>>> animations =
-            new EnumMap<>(PlayerSkin.class);
+        new EnumMap<>(PlayerSkin.class);
     private final List<Texture> textures = new ArrayList<>();
     private PlayerSkin skin;
     private Action action = Action.IDLE;
     private float stateTime;
 
     /**
-     * Loads the animations of all skins.
+     * Loads the animations of the first skin. Other skins are loaded later,
+     * only when the player switches to them.
      *
      * @param startSkin skin that is shown first
      */
     public PlayerAnimation(PlayerSkin startSkin) {
         this.skin = startSkin;
-        for (PlayerSkin each : PlayerSkin.values()) {
-            animations.put(each, loadSkin(each));
+        loadIfMissing(startSkin);
+    }
+
+    /**
+     * Loads the sprites of a skin unless they were loaded before.
+     *
+     * @param skinToLoad the skin that is needed
+     */
+    private void loadIfMissing(PlayerSkin skinToLoad) {
+        if (!animations.containsKey(skinToLoad)) {
+            animations.put(skinToLoad, loadSkin(skinToLoad));
         }
     }
 
@@ -126,11 +136,12 @@ public class PlayerAnimation implements Disposable {
     }
 
     /**
-     * Changes the look of the player.
+     * Changes the look of the player and loads its sprites if needed.
      *
      * @param newSkin skin to show from now on
      */
     public void setSkin(PlayerSkin newSkin) {
+        loadIfMissing(newSkin);
         this.skin = newSkin;
     }
 

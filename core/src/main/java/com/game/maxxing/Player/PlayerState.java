@@ -1,4 +1,4 @@
-package Player;
+package com.game.maxxing.Player;
 
 /**
  * Everything the game needs to know about how the player is doing: lives,

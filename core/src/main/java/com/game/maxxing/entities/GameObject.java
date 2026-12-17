@@ -1,58 +1,115 @@
 package com.game.maxxing.entities;
 
-
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.math.Rectangle;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Disposable;
 
-public abstract class GameObject {
-    protected static final Vector2 TMP_VEC2 = new Vector2();
+/**
+ * Base class for everything that exists inside a level: the player, enemies,
+ * obstacles and items. It stores position and size as one rectangle, which is
+ * also used to check whether two objects touch.
+ */
+public abstract class GameObject implements Disposable {
 
-    protected final Rectangle rect;
-    protected Texture texture;
+    /** Position (bottom-left corner) and size of the object in world units. */
+    protected final Rectangle bounds;
 
-    public GameObject(float x, float y, float w, float h, Texture texture) {
-        this.rect = new Rectangle(x, y, w, h);
-        this.texture = texture;
+    /**
+     * Creates an object with the given position and size.
+     *
+     * @param x      left edge in world units
+     * @param y      bottom edge in world units
+     * @param width  width in world units
+     * @param height height in world units
+     */
+    protected GameObject(float x, float y, float width, float height) {
+        this.bounds = new Rectangle(x, y, width, height);
     }
 
-    public GameObject(float x, float y, float w, float h) {
-        this(x, y, w, h, null);
-    }
+    /**
+     * Updates the object once per frame.
+     *
+     * @param delta seconds since the last frame
+     */
+    public abstract void update(float delta);
 
+    /**
+     * Draws the object. Must be called between {@code batch.begin()} and {@code batch.end()}.
+     *
+     * @param batch sprite batch used for drawing
+     */
+    public abstract void render(SpriteBatch batch);
+
+    /**
+     * Checks whether this object touches another object.
+     *
+     * @param other the other object
+     * @return true if the two rectangles overlap
+     */
     public boolean overlaps(GameObject other) {
-        return rect.overlaps(other.rect);
+        return bounds.overlaps(other.bounds);
     }
 
-    public void drawDebug(ShapeRenderer shapeRenderer, Color color) {
-        shapeRenderer.setColor(color);
-        shapeRenderer.rect(rect.x, rect.y, rect.width, rect.height);
+    /**
+     * Moves the object to a new position.
+     *
+     * @param x new left edge in world units
+     * @param y new bottom edge in world units
+     */
+    public void setPosition(float x, float y) {
+        bounds.setPosition(x, y);
     }
 
-    public void draw(Batch batch) {
-        if (texture == null) return;
-
-        batch.draw(texture, rect.x, rect.y, rect.width, rect.height);
+    /**
+     * Returns the rectangle used for position and collisions.
+     *
+     * @return the bounds of this object
+     */
+    public Rectangle getBounds() {
+        return bounds;
     }
 
-    public Vector2 getCenter(Vector2 out) {
-        out.set(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
-        return out;
-    }
-    public Vector2 getPosition() {
-        return TMP_VEC2.set(rect.x, rect.y);
+    /**
+     * Returns the left edge of the object.
+     *
+     * @return x coordinate in world units
+     */
+    public float getX() {
+        return bounds.x;
     }
 
+    /**
+     * Returns the bottom edge of the object.
+     *
+     * @return y coordinate in world units
+     */
+    public float getY() {
+        return bounds.y;
+    }
+
+    /**
+     * Returns the width of the object.
+     *
+     * @return width in world units
+     */
     public float getWidth() {
-        return rect.width;
+        return bounds.width;
     }
 
+    /**
+     * Returns the height of the object.
+     *
+     * @return height in world units
+     */
     public float getHeight() {
-        return rect.height;
+        return bounds.height;
     }
 
-    public abstract void update(float deltaTime);
+    /**
+     * Frees resources such as textures and sounds. Objects without resources
+     * do not need to override this method.
+     */
+    @Override
+    public void dispose() {
+    }
 }
