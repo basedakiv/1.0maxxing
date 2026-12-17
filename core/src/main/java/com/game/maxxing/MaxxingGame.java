@@ -1,5 +1,5 @@
 package com.game.maxxing;
-
+import com.game.maxxing.screens.PlayerTestScreen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
@@ -28,7 +28,7 @@ public class MaxxingGame extends Game {
         font = generator.generateFont(parameter);
         generator.dispose();
 
-        setScreen(new ControlsScreen(this));
+        setScreen(new PlayerTestScreen());
     }
 
     @Override
