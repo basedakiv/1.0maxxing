@@ -14,9 +14,8 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.game.maxxing.MaxxingGame;
 import com.game.maxxing.entities.background.Background;
+import com.game.maxxing.physics.CollisionManager;
 import com.game.maxxing.player.Player;
-
-import static sun.audio.AudioPlayer.player;
 
 public class GameScreen extends ScreenAdapter {
 //    private final MaxxingGame game;
@@ -25,12 +24,12 @@ public class GameScreen extends ScreenAdapter {
     private static final float WORLD_HEIGHT = 9f;
     private final Batch batch;
     private final Texture backgroundTexture = new Texture(Gdx.files.internal("levels/background.png"));
-    private final Texture playerTexture = new Texture(Gdx.files.internal("player/chad/big_x8/chad_fall_x8.png"));
     private final Viewport gameViewport = new ExtendViewport(WORLD_WIDTH, WORLD_HEIGHT);
     private final OrthographicCamera camera =
         (OrthographicCamera) gameViewport.getCamera();
 
-    private final Player player = new Player(WORLD_WIDTH / 2f, WORLD_HEIGHT / 2f, gameViewport, playerTexture);
+    private final CollisionManager collisions = createTestFloor();
+    private final Player player = new Player(WORLD_WIDTH / 2f, CollisionManager.TILE_SIZE, collisions);
 
 
 
@@ -61,8 +60,22 @@ public class GameScreen extends ScreenAdapter {
 
 
 
+    /**
+     * Temporary invisible floor along the bottom row until levels are loaded from files.
+     *
+     * @return collision tiles with one floor row
+     */
+    private static CollisionManager createTestFloor() {
+        CollisionManager floor = new CollisionManager();
+        for (int x = 0; x < WORLD_WIDTH; x++) {
+            floor.addSolidTile(x, 0);
+        }
+        return floor;
+    }
+
     @Override
     public void render(float delta){
+        player.update(delta);
         ScreenUtils.clear(Color.BLACK);
         gameViewport.apply();
         batch.setProjectionMatrix(gameViewport.getCamera().combined);
@@ -87,7 +100,7 @@ public class GameScreen extends ScreenAdapter {
     @Override
     public void dispose(){
         backgroundTexture.dispose();
-        playerTexture.dispose();
+        player.dispose();
     }
 //    private void followPlayer() {
 //

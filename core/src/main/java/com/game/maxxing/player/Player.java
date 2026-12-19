@@ -1,10 +1,11 @@
-package com.game.maxxing.Player;
+package com.game.maxxing.player;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
 import com.game.maxxing.effects.DamageEffect;
+import com.game.maxxing.entities.GameObject;
 import com.game.maxxing.physics.CollisionManager;
 import com.game.maxxing.physics.PhysicsComponent;
 
@@ -78,8 +79,8 @@ public class Player extends GameObject {
         if (movement.update(delta, physics)) {
             jumpSound.play(JUMP_VOLUME);
         }
-        physics.move(bounds, delta, collisions, movement.isDroppingThrough());
-        if (bounds.y + bounds.height < 0) {
+        physics.move(rect, delta, collisions, movement.isDroppingThrough());
+        if (rect.y + rect.height < 0) {
             fallIntoGap();
         }
         animation.update(delta, chooseAction());
@@ -103,11 +104,11 @@ public class Player extends GameObject {
     /**
      * Draws the player sprite centred on the hitbox.
      *
-     * @param batch sprite batch, between {@code begin()} and {@code end()}
+     * @param batch batch, between {@code begin()} and {@code end()}
      */
     @Override
-    public void render(SpriteBatch batch) {
-        animation.draw(batch, bounds.x - SPRITE_OFFSET_X, bounds.y, SPRITE_SIZE,
+    public void draw(Batch batch) {
+        animation.draw(batch, rect.x - SPRITE_OFFSET_X, rect.y, SPRITE_SIZE,
                 movement.isFacingRight(), damageEffect.getTint());
     }
 
@@ -149,6 +150,18 @@ public class Player extends GameObject {
     public void respawn() {
         setPosition(spawnPoint.x, spawnPoint.y);
         physics.stop();
+    }
+
+    /**
+     * Starts the level again: new entrance, full lives, no key, standing still.
+     *
+     * @param x left edge of the entrance in world units
+     * @param y bottom edge of the entrance in world units
+     */
+    public void reset(float x, float y) {
+        setSpawnPoint(x, y);
+        state.startNewLevel();
+        respawn();
     }
 
     /**

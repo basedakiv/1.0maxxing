@@ -1,4 +1,4 @@
-package com.game.maxxing.Player;
+package com.game.maxxing.player;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;

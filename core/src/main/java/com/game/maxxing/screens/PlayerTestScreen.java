@@ -72,7 +72,7 @@ public class PlayerTestScreen extends ScreenAdapter {
         drawTiles();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        player.render(batch);
+        player.draw(batch);
         batch.end();
     }
 

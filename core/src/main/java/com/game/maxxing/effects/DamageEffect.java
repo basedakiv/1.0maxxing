@@ -1,4 +1,4 @@
-package effects;
+package com.game.maxxing.effects;
 
 import com.badlogic.gdx.graphics.Color;
 

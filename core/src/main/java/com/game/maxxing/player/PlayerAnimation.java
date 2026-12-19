@@ -3,7 +3,7 @@ package com.game.maxxing.player;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Disposable;
 
@@ -53,7 +53,7 @@ public class PlayerAnimation implements Disposable {
     }
 
     private final Map<PlayerSkin, Map<Action, Animation<TextureRegion>>> animations =
-        new EnumMap<>(PlayerSkin.class);
+            new EnumMap<>(PlayerSkin.class);
     private final List<Texture> textures = new ArrayList<>();
     private PlayerSkin skin;
     private Action action = Action.IDLE;
@@ -116,14 +116,14 @@ public class PlayerAnimation implements Disposable {
     /**
      * Draws the current frame, mirrored when the player faces left.
      *
-     * @param batch       sprite batch, between {@code begin()} and {@code end()}
+     * @param batch       batch, between {@code begin()} and {@code end()}
      * @param x           left edge of the sprite in world units
      * @param y           bottom edge of the sprite in world units
      * @param size        width and height of the sprite in world units
      * @param facingRight true to draw facing right
      * @param tint        color to tint the sprite with, white for none
      */
-    public void draw(SpriteBatch batch, float x, float y, float size, boolean facingRight, Color tint) {
+    public void draw(Batch batch, float x, float y, float size, boolean facingRight, Color tint) {
         TextureRegion frame = animations.get(skin).get(action).getKeyFrame(stateTime, true);
         Color previousColor = batch.getColor().cpy();
         batch.setColor(tint);
