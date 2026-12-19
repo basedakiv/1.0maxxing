@@ -2,6 +2,8 @@ package com.game.maxxing.player;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Vector2;
 import com.game.maxxing.effects.DamageEffect;
@@ -10,18 +12,18 @@ import com.game.maxxing.physics.CollisionManager;
 import com.game.maxxing.physics.PhysicsComponent;
 
 /**
- * The character controlled by the player. It puts together the movement (keyboard),
- * the physics (gravity and collisions with the level), the state (lives and deaths),
- * the animation and the damage effect. Other systems talk to the player through
+ * The character controlled by the player (the sub3). It puts together the movement
+ * (keyboard), the physics (gravity and collisions with the level), the state (lives
+ * and deaths) and the damage effect. Other systems talk to the player through
  * {@link #takeDamage()}, {@link #getBounds()} and {@link #getState()}.
  */
 public class Player extends GameObject {
 
+    private static final String IMAGE_PATH = "images/player/player1.png";
     private static final float SPRITE_SIZE = CollisionManager.TILE_SIZE;
     private static final float HITBOX_WIDTH = 0.625f * CollisionManager.TILE_SIZE;
     private static final float HITBOX_HEIGHT = 0.875f * CollisionManager.TILE_SIZE;
     private static final float SPRITE_OFFSET_X = (SPRITE_SIZE - HITBOX_WIDTH) / 2f;
-    private static final float MIN_RUN_SPEED = 0.05f * CollisionManager.TILE_SIZE;
     private static final float JUMP_VOLUME = 0.4f;
     private static final float HURT_VOLUME = 0.6f;
 
@@ -30,21 +32,9 @@ public class Player extends GameObject {
     private final PhysicsComponent physics = new PhysicsComponent();
     private final PlayerState state = new PlayerState();
     private final DamageEffect damageEffect = new DamageEffect();
-    private final PlayerAnimation animation;
     private final Sound jumpSound;
     private final Sound hurtSound;
     private final Vector2 spawnPoint;
-
-    /**
-     * Creates the player at the entrance of a level with the first skin.
-     *
-     * @param spawnX     left edge of the entrance in world units
-     * @param spawnY     bottom edge of the entrance in world units
-     * @param collisions solid and platform tiles of the level
-     */
-    public Player(float spawnX, float spawnY, CollisionManager collisions) {
-        this(spawnX, spawnY, collisions, PlayerSkin.SUB3);
-    }
 
     /**
      * Creates the player at the entrance of a level.
@@ -52,19 +42,28 @@ public class Player extends GameObject {
      * @param spawnX     left edge of the entrance in world units
      * @param spawnY     bottom edge of the entrance in world units
      * @param collisions solid and platform tiles of the level
-     * @param skin       looks of the player in this level
      */
-    public Player(float spawnX, float spawnY, CollisionManager collisions, PlayerSkin skin) {
-        super(spawnX, spawnY, HITBOX_WIDTH, HITBOX_HEIGHT);
+    public Player(float spawnX, float spawnY, CollisionManager collisions) {
+        super(spawnX, spawnY, HITBOX_WIDTH, HITBOX_HEIGHT, loadTexture());
         this.collisions = collisions;
         this.spawnPoint = new Vector2(spawnX, spawnY);
-        this.animation = new PlayerAnimation(skin);
         this.jumpSound = Gdx.audio.newSound(Gdx.files.internal("sounds/jump.wav"));
         this.hurtSound = Gdx.audio.newSound(Gdx.files.internal("sounds/hurt.wav"));
     }
 
     /**
-     * Reads input, applies physics, checks for gaps and updates the animation.
+     * Loads the 16x16 player image and keeps its pixels sharp when it is scaled.
+     *
+     * @return the player texture
+     */
+    private static Texture loadTexture() {
+        Texture image = new Texture(IMAGE_PATH);
+        image.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+        return image;
+    }
+
+    /**
+     * Reads input, applies physics and checks for gaps.
      * Does nothing once the player has lost all lives.
      *
      * @param delta seconds since the last frame
@@ -83,33 +82,25 @@ public class Player extends GameObject {
         if (rect.y + rect.height < 0) {
             fallIntoGap();
         }
-        animation.update(delta, chooseAction());
     }
 
     /**
-     * Picks the animation that fits the current movement.
-     *
-     * @return the action to animate
-     */
-    private PlayerAnimation.Action chooseAction() {
-        if (!physics.isOnGround()) {
-            return physics.getVelocityY() > 0 ? PlayerAnimation.Action.JUMP : PlayerAnimation.Action.FALL;
-        }
-        if (Math.abs(physics.getVelocityX()) > MIN_RUN_SPEED) {
-            return PlayerAnimation.Action.RUN;
-        }
-        return PlayerAnimation.Action.IDLE;
-    }
-
-    /**
-     * Draws the player sprite centred on the hitbox.
+     * Draws the player image centred on the hitbox, mirrored when facing left
+     * and tinted red while the damage effect is active.
      *
      * @param batch batch, between {@code begin()} and {@code end()}
      */
     @Override
     public void draw(Batch batch) {
-        animation.draw(batch, rect.x - SPRITE_OFFSET_X, rect.y, SPRITE_SIZE,
-                movement.isFacingRight(), damageEffect.getTint());
+        Color previousColor = batch.getColor().cpy();
+        batch.setColor(damageEffect.getTint());
+        float x = rect.x - SPRITE_OFFSET_X;
+        if (movement.isFacingRight()) {
+            batch.draw(texture, x, rect.y, SPRITE_SIZE, SPRITE_SIZE);
+        } else {
+            batch.draw(texture, x + SPRITE_SIZE, rect.y, -SPRITE_SIZE, SPRITE_SIZE);
+        }
+        batch.setColor(previousColor);
     }
 
     /**
@@ -172,15 +163,6 @@ public class Player extends GameObject {
      */
     public void setSpawnPoint(float x, float y) {
         spawnPoint.set(x, y);
-    }
-
-    /**
-     * Changes the looks of the player.
-     *
-     * @param skin the new skin
-     */
-    public void setSkin(PlayerSkin skin) {
-        animation.setSkin(skin);
     }
 
     /**
@@ -253,11 +235,11 @@ public class Player extends GameObject {
     }
 
     /**
-     * Frees textures and sounds.
+     * Frees the texture and the sounds.
      */
     @Override
     public void dispose() {
-        animation.dispose();
+        texture.dispose();
         jumpSound.dispose();
         hurtSound.dispose();
     }

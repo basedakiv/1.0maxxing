@@ -1,7 +1,11 @@
 package com.game.maxxing.entities;
 
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 
 /**
@@ -11,34 +15,71 @@ import com.badlogic.gdx.utils.Disposable;
  */
 public abstract class GameObject implements Disposable {
 
+    /** Reusable vector so that {@link #getPosition()} does not create garbage every frame. */
+    protected static final Vector2 TMP_VEC2 = new Vector2();
+
     /** Position (bottom-left corner) and size of the object in world units. */
-    protected final Rectangle bounds;
+    protected final Rectangle rect;
+
+    /** Image drawn by {@link #draw(Batch)}; may be null for objects that draw themselves. */
+    protected Texture texture;
 
     /**
-     * Creates an object with the given position and size.
+     * Creates an object with a texture.
      *
-     * @param x      left edge in world units
-     * @param y      bottom edge in world units
-     * @param width  width in world units
-     * @param height height in world units
+     * @param x       left edge in world units
+     * @param y       bottom edge in world units
+     * @param w       width in world units
+     * @param h       height in world units
+     * @param texture image to draw, or null
      */
-    protected GameObject(float x, float y, float width, float height) {
-        this.bounds = new Rectangle(x, y, width, height);
+    public GameObject(float x, float y, float w, float h, Texture texture) {
+        this.rect = new Rectangle(x, y, w, h);
+        this.texture = texture;
+    }
+
+    /**
+     * Creates an object without a texture.
+     *
+     * @param x left edge in world units
+     * @param y bottom edge in world units
+     * @param w width in world units
+     * @param h height in world units
+     */
+    public GameObject(float x, float y, float w, float h) {
+        this(x, y, w, h, null);
     }
 
     /**
      * Updates the object once per frame.
      *
-     * @param delta seconds since the last frame
+     * @param deltaTime seconds since the last frame
      */
-    public abstract void update(float delta);
+    public abstract void update(float deltaTime);
 
     /**
-     * Draws the object. Must be called between {@code batch.begin()} and {@code batch.end()}.
+     * Draws the texture over the whole rectangle. Subclasses with animations override this.
+     * Must be called between {@code batch.begin()} and {@code batch.end()}.
      *
-     * @param batch sprite batch used for drawing
+     * @param batch batch used for drawing
      */
-    public abstract void render(SpriteBatch batch);
+    public void draw(Batch batch) {
+        if (texture == null) {
+            return;
+        }
+        batch.draw(texture, rect.x, rect.y, rect.width, rect.height);
+    }
+
+    /**
+     * Draws the outline of the rectangle, useful to see hitboxes while testing.
+     *
+     * @param shapeRenderer shape renderer, between {@code begin()} and {@code end()}
+     * @param color         color of the outline
+     */
+    public void drawDebug(ShapeRenderer shapeRenderer, Color color) {
+        shapeRenderer.setColor(color);
+        shapeRenderer.rect(rect.x, rect.y, rect.width, rect.height);
+    }
 
     /**
      * Checks whether this object touches another object.
@@ -47,7 +88,27 @@ public abstract class GameObject implements Disposable {
      * @return true if the two rectangles overlap
      */
     public boolean overlaps(GameObject other) {
-        return bounds.overlaps(other.bounds);
+        return rect.overlaps(other.rect);
+    }
+
+    /**
+     * Writes the centre of the object into the given vector.
+     *
+     * @param out vector that receives the centre
+     * @return the same vector, for chaining
+     */
+    public Vector2 getCenter(Vector2 out) {
+        out.set(rect.x + rect.width * 0.5f, rect.y + rect.height * 0.5f);
+        return out;
+    }
+
+    /**
+     * Returns the bottom-left corner. The vector is shared, so copy it if you keep it.
+     *
+     * @return the position in world units
+     */
+    public Vector2 getPosition() {
+        return TMP_VEC2.set(rect.x, rect.y);
     }
 
     /**
@@ -57,7 +118,7 @@ public abstract class GameObject implements Disposable {
      * @param y new bottom edge in world units
      */
     public void setPosition(float x, float y) {
-        bounds.setPosition(x, y);
+        rect.setPosition(x, y);
     }
 
     /**
@@ -66,7 +127,7 @@ public abstract class GameObject implements Disposable {
      * @return the bounds of this object
      */
     public Rectangle getBounds() {
-        return bounds;
+        return rect;
     }
 
     /**
@@ -75,7 +136,7 @@ public abstract class GameObject implements Disposable {
      * @return x coordinate in world units
      */
     public float getX() {
-        return bounds.x;
+        return rect.x;
     }
 
     /**
@@ -84,7 +145,7 @@ public abstract class GameObject implements Disposable {
      * @return y coordinate in world units
      */
     public float getY() {
-        return bounds.y;
+        return rect.y;
     }
 
     /**
@@ -93,7 +154,7 @@ public abstract class GameObject implements Disposable {
      * @return width in world units
      */
     public float getWidth() {
-        return bounds.width;
+        return rect.width;
     }
 
     /**
@@ -102,7 +163,7 @@ public abstract class GameObject implements Disposable {
      * @return height in world units
      */
     public float getHeight() {
-        return bounds.height;
+        return rect.height;
     }
 
     /**
