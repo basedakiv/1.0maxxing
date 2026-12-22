@@ -16,9 +16,36 @@ import com.game.maxxing.MaxxingGame;
 import com.game.maxxing.entities.background.Background;
 import com.game.maxxing.physics.CollisionManager;
 import com.game.maxxing.player.Player;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.math.Vector2;
 
 public class GameScreen extends ScreenAdapter {
-//    private final MaxxingGame game;
+
+    public enum GameState {
+        PLAYING,
+        PAUSED
+    }
+
+    private final BitmapFont font;
+    private final Viewport hudViewport = new ScreenViewport();
+    private GameState state = GameState.PLAYING;
+
+    private final ShapeRenderer shapeRenderer;
+    private final Rectangle resumeBtn = new Rectangle();
+    private final Rectangle settingsBtn = new Rectangle();
+    private final Rectangle menuBtn = new Rectangle();
+    private final Vector2 touchPoint = new Vector2();
+
+    private int score = 0;
+    private int hp = 3;
+    private float elapsedTime = 0f;
+
+    private final MaxxingGame game;
 
     private static final float WORLD_WIDTH = 16f;
     private static final float WORLD_HEIGHT = 9f;
@@ -36,8 +63,10 @@ public class GameScreen extends ScreenAdapter {
 
 
     public GameScreen(MaxxingGame game){
-//        this.game = game;
+        this.game = game;
         this.batch = game.getBatch();
+        this.font = game.getFont();
+        this.shapeRenderer = game.getShapeRenderer();
 
         backgroundTexture.setWrap(Texture.TextureWrap.Repeat, Texture.TextureWrap.Repeat);
 
@@ -46,12 +75,14 @@ public class GameScreen extends ScreenAdapter {
     @Override
     public void resize(int width, int height) {
         gameViewport.update(width, height, true);
+        hudViewport.update(width, height, true);
 
     }
 
     @Override
     public void show() {
-        resetGame();
+        //resetGame();
+        state = GameState.PLAYING;
     }
 
     private void resetGame(){
@@ -75,7 +106,25 @@ public class GameScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta){
-        player.update(delta);
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) {
+            state = GameState.PAUSED;
+            game.setScreen(new MenuScreen(game, this));
+            return;
+        }
+        //player.update(delta);
+        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.P)) {
+            state = (state == GameState.PLAYING) ? GameState.PAUSED : GameState.PLAYING;
+        }
+        if (state == GameState.PLAYING) {
+            elapsedTime += delta;
+            player.update(delta);
+        }
+
+        if (state == GameState.PAUSED) { // <--- вот сюда (строка 122)
+            handlePauseClick();
+        }
+        ScreenUtils.clear(Color.BLACK);
+
         ScreenUtils.clear(Color.BLACK);
         gameViewport.apply();
         batch.setProjectionMatrix(gameViewport.getCamera().combined);
@@ -86,6 +135,7 @@ public class GameScreen extends ScreenAdapter {
         player.draw(batch);
 
         batch.end();
+        drawHud();
 
     }
     private void drawBackground() {
@@ -95,6 +145,79 @@ public class GameScreen extends ScreenAdapter {
 
         // Draw with custom UV coordinates to correctly repeat the texture
         batch.draw(backgroundTexture, 0, 0, gameViewport.getWorldWidth(), gameViewport.getWorldHeight(), 0, 0, u2, v2);
+    }
+
+    private void drawHud() {
+        hudViewport.apply();
+        batch.setProjectionMatrix(hudViewport.getCamera().combined);
+
+        float width = hudViewport.getWorldWidth();
+        float height = hudViewport.getWorldHeight();
+
+        batch.begin();
+        font.draw(batch, "HP: " + hp, 20, height - 20);
+        font.draw(batch, "Score: " + score, 20, height - 55);
+        font.draw(batch, String.format("Time: %.1f", elapsedTime), width - 160, height - 20);
+
+        batch.end();
+        if (state == GameState.PAUSED) {
+            drawPauseMenu();
+        }
+    }
+
+    private void handlePauseClick() {
+        if (!Gdx.input.justTouched()) {
+            return;
+        }
+        touchPoint.set(Gdx.input.getX(), Gdx.input.getY());
+        hudViewport.unproject(touchPoint);
+
+        if (resumeBtn.contains(touchPoint)) {
+            state = GameState.PLAYING;
+        } else if (settingsBtn.contains(touchPoint)) {
+            game.setScreen(new SettingsScreen(game, this));
+        } else if (menuBtn.contains(touchPoint)) {
+            game.setScreen(new MenuScreen(game, null));
+        }
+    }
+
+    private void drawPauseMenu() {
+        hudViewport.apply();
+        float w = hudViewport.getWorldWidth();
+        float h = hudViewport.getWorldHeight();
+
+        float btnW = 240f;
+        float btnH = 50f;
+        float gap = 20f;
+        float centerX = (w - btnW) / 2f;
+        float centerY = h / 2f;
+
+        resumeBtn.set(centerX, centerY + gap, btnW, btnH);
+        settingsBtn.set(centerX, centerY - btnH, btnW, btnH);
+        menuBtn.set(centerX, centerY - btnH * 2 - gap, btnW, btnH);
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.setProjectionMatrix(hudViewport.getCamera().combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        shapeRenderer.setColor(0f, 0f, 0f, 0.55f);
+        shapeRenderer.rect(0, 0, w, h);
+
+        shapeRenderer.setColor(0.2f, 0.2f, 0.25f, 0.95f);
+        shapeRenderer.rect(resumeBtn.x, resumeBtn.y, resumeBtn.width, resumeBtn.height);
+        shapeRenderer.rect(settingsBtn.x, settingsBtn.y, settingsBtn.width, settingsBtn.height);
+        shapeRenderer.rect(menuBtn.x, menuBtn.y, menuBtn.width, menuBtn.height);
+
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+
+        batch.begin();
+        font.draw(batch, "PAUSED", centerX + 60, centerY + btnH + gap + 50);
+        font.draw(batch, "Resume", resumeBtn.x + 65, resumeBtn.y + 33);
+        font.draw(batch, "Settings", settingsBtn.x + 60, settingsBtn.y + 33);
+        font.draw(batch, "Main Menu", menuBtn.x + 48, menuBtn.y + 33);
+        batch.end();
     }
 
     @Override

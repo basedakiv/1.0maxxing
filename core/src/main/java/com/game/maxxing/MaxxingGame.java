@@ -8,11 +8,15 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.game.maxxing.screens.ControlsScreen;
+import com.game.maxxing.screens.MenuScreen;
+
+
 
 public class MaxxingGame extends Game {
     private ShapeRenderer shapeRenderer;
     private Batch batch;
     private BitmapFont font;
+    private AudioManager audioManager;
 
     @Override
     public void create() {
@@ -27,7 +31,9 @@ public class MaxxingGame extends Game {
         font = generator.generateFont(parameter);
         generator.dispose();
 
-        setScreen(new ControlsScreen(this));
+        audioManager = new AudioManager();
+        //setScreen(new ControlsScreen(this));
+        setScreen(new MenuScreen(this, null));
     }
 
     @Override
@@ -36,6 +42,7 @@ public class MaxxingGame extends Game {
         batch.dispose();
         shapeRenderer.dispose();
         font.dispose();
+        audioManager.dispose();
     }
     public Batch getBatch() {
         return batch;
@@ -47,6 +54,10 @@ public class MaxxingGame extends Game {
 
     public BitmapFont getFont() {
         return font;
+    }
+
+    public AudioManager getAudioManager() {
+        return audioManager;
     }
 }
 //
