@@ -30,6 +30,7 @@ public class GameItem {
     public void dispose() {
         if (texture != null) {
             texture.dispose();
+            //bjbj
         }
     }
 }
