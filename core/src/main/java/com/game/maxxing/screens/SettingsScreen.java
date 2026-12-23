@@ -1,5 +1,7 @@
 package com.game.maxxing.screens;
 
+import com.badlogic.gdx.InputAdapter;
+import com.game.maxxing.KeyBindings;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.ScreenAdapter;
@@ -34,15 +36,25 @@ public class SettingsScreen extends ScreenAdapter {
 
     private final ScreenAdapter previousScreen;
 
-    // Кнопки управления громкостью и навигации
-    private final Rectangle btnMusicMinus = new Rectangle(520, 440, 60, 50);
-    private final Rectangle btnMusicPlus  = new Rectangle(760, 440, 60, 50);
+    // Какое действие сейчас ждёт нажатия клавиши (null — ничего не ждём)
+    private String waitingForAction = null;
 
-    private final Rectangle btnSfxMinus   = new Rectangle(520, 360, 60, 50);
-    private final Rectangle btnSfxPlus    = new Rectangle(760, 360, 60, 50);
+    // Левая колонка: звук
+    private final Rectangle btnMusicMinus = new Rectangle(250, 440, 60, 50);
+    private final Rectangle btnMusicPlus  = new Rectangle(490, 440, 60, 50);
+    private final Rectangle btnSfxMinus   = new Rectangle(250, 360, 60, 50);
+    private final Rectangle btnSfxPlus    = new Rectangle(490, 360, 60, 50);
+    private final Rectangle btnMute       = new Rectangle(250, 270, 300, 55);
 
-    private final Rectangle btnMute       = new Rectangle(520, 270, 300, 55);
-    private final Rectangle btnBack       = new Rectangle(520, 170, 300, 55);
+    // Правая колонка: переназначение клавиш
+    private final Rectangle btnKeyLeft   = new Rectangle(870, 440, 200, 50);
+    private final Rectangle btnKeyRight  = new Rectangle(870, 375, 200, 50);
+    private final Rectangle btnKeyJump   = new Rectangle(870, 310, 200, 50);
+    private final Rectangle btnKeyPause  = new Rectangle(870, 245, 200, 50);
+    private final Rectangle btnResetKeys = new Rectangle(840, 170, 260, 50);
+
+    // Кнопка назад по центру внизу
+    private final Rectangle btnBack      = new Rectangle(490, 70, 300, 55);
 
     public SettingsScreen(MaxxingGame game, ScreenAdapter previousScreen) {
         this.game = game;
@@ -92,6 +104,12 @@ public class SettingsScreen extends ScreenAdapter {
         drawButtonRect(btnSfxMinus,   Color.valueOf("3E5C63CC"));
         drawButtonRect(btnSfxPlus,    Color.valueOf("3E5C63CC"));
 
+        drawKeyButtonRect(btnKeyLeft, KeyBindings.MOVE_LEFT);
+        drawKeyButtonRect(btnKeyRight, KeyBindings.MOVE_RIGHT);
+        drawKeyButtonRect(btnKeyJump, KeyBindings.JUMP);
+        drawKeyButtonRect(btnKeyPause, KeyBindings.PAUSE);
+        drawButtonRect(btnResetKeys, Color.valueOf("705C54CC"));
+
         Color muteColor = audio.isMuted() ? Color.valueOf("8E4A49CC") : Color.valueOf("4A6B5DCC");
         drawButtonRect(btnMute, muteColor);
         drawButtonRect(btnBack, Color.valueOf("5C5470CC"));
@@ -103,17 +121,28 @@ public class SettingsScreen extends ScreenAdapter {
         batch.setProjectionMatrix(viewport.getCamera().combined);
         batch.begin();
 
+
         layout.setText(titleFont, "SETTINGS");
         titleFont.draw(batch, layout, (UI_WIDTH - layout.width) / 2f, 610f);
 
         int musicPercent = Math.round(audio.getMusicVolume() * 100f);
         int sfxPercent = Math.round(audio.getSfxVolume() * 100f);
+        drawLabel("Music:", 110f, 475f);
+        drawCenteredText(musicPercent + "%", 310f, 180f, 440f, 50f);
 
-        drawLabel("Music:", 390f, 475f);
-        drawCenteredText(musicPercent + "%", 580f, 180f, 440f, 50f);
+        drawLabel("SFX:", 110f, 395f);
+        drawCenteredText(sfxPercent + "%", 310f, 180f, 360f, 50f);
 
-        drawLabel("SFX:", 390f, 395f);
-        drawCenteredText(sfxPercent + "%", 580f, 180f, 360f, 50f);
+        drawLabel("Left:", 720f, 475f);
+        drawLabel("Right:", 720f, 410f);
+        drawLabel("Jump:", 720f, 345f);
+        drawLabel("Pause:", 720f, 280f);
+
+        drawButtonText(getKeyButtonLabel(KeyBindings.MOVE_LEFT), btnKeyLeft);
+        drawButtonText(getKeyButtonLabel(KeyBindings.MOVE_RIGHT), btnKeyRight);
+        drawButtonText(getKeyButtonLabel(KeyBindings.JUMP), btnKeyJump);
+        drawButtonText(getKeyButtonLabel(KeyBindings.PAUSE), btnKeyPause);
+        drawButtonText("Reset Keys", btnResetKeys);
 
         drawButtonText("-", btnMusicMinus);
         drawButtonText("+", btnMusicPlus);
@@ -150,6 +179,31 @@ public class SettingsScreen extends ScreenAdapter {
                 goBack();
             }
         }
+    }
+
+    private void startRebinding(String action) {
+        waitingForAction = action;
+        Gdx.input.setInputProcessor(new InputAdapter() {
+            @Override
+            public boolean keyDown(int keycode) {
+                if (keycode != Input.Keys.ESCAPE) {
+                    KeyBindings.setKey(action, keycode);
+                }
+                waitingForAction = null;
+                Gdx.input.setInputProcessor(null);
+                return true;
+            }
+        });
+    }
+
+    private void drawKeyButtonRect(Rectangle rect, String action) {
+        boolean isWaiting = action.equals(waitingForAction);
+        Color color = isWaiting ? Color.valueOf("B58900CC") : Color.valueOf("3E5C63CC");
+        drawButtonRect(rect, color);
+    }
+
+    private String getKeyButtonLabel(String action) {
+        return action.equals(waitingForAction) ? "Press key..." : KeyBindings.getKeyName(action);
     }
 
     private void goBack() {

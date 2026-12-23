@@ -20,6 +20,7 @@ public class MaxxingGame extends Game {
 
     @Override
     public void create() {
+        KeyBindings.load();
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 

@@ -12,6 +12,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.game.maxxing.KeyBindings;
 import com.game.maxxing.MaxxingGame;
 import com.game.maxxing.entities.background.Background;
 import com.game.maxxing.physics.CollisionManager;
@@ -23,12 +24,16 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.math.MathUtils;
 
 public class GameScreen extends ScreenAdapter {
 
     public enum GameState {
         PLAYING,
-        PAUSED
+        PAUSED,
+        VICTORY,
+        GAME_OVER
     }
 
     private final BitmapFont font;
@@ -79,10 +84,17 @@ public class GameScreen extends ScreenAdapter {
 
     }
 
-    @Override
+    @Override //клавиши тип resetkeys
     public void show() {
         //resetGame();
         state = GameState.PLAYING;
+        player.getMovement().setKeys(
+            KeyBindings.getKey(KeyBindings.MOVE_LEFT),
+            KeyBindings.getKey(KeyBindings.MOVE_RIGHT),
+            KeyBindings.getKey(KeyBindings.JUMP),
+            com.badlogic.gdx.Input.Keys.DOWN,
+            com.badlogic.gdx.Input.Keys.SHIFT_LEFT
+        );
     }
 
     private void resetGame(){
@@ -112,7 +124,7 @@ public class GameScreen extends ScreenAdapter {
             return;
         }
         //player.update(delta);
-        if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.P)) {
+        if (Gdx.input.isKeyJustPressed(KeyBindings.getKey(KeyBindings.PAUSE))) {
             state = (state == GameState.PLAYING) ? GameState.PAUSED : GameState.PLAYING;
         }
         if (state == GameState.PLAYING) {
@@ -120,12 +132,20 @@ public class GameScreen extends ScreenAdapter {
             player.update(delta);
         }
 
-        if (state == GameState.PAUSED) { // <--- вот сюда (строка 122)
+        if (player.isDead()) {
+            state = GameState.GAME_OVER;
+        }
+
+        if (state == GameState.PAUSED) {
             handlePauseClick();
+        }
+        if (state == GameState.VICTORY || state == GameState.GAME_OVER) {
+            handleEndScreenClick();
         }
         ScreenUtils.clear(Color.BLACK);
 
         ScreenUtils.clear(Color.BLACK);
+        handleCameraZoom(delta);
         gameViewport.apply();
         batch.setProjectionMatrix(gameViewport.getCamera().combined);
 
@@ -162,6 +182,9 @@ public class GameScreen extends ScreenAdapter {
         batch.end();
         if (state == GameState.PAUSED) {
             drawPauseMenu();
+        }
+        if (state == GameState.VICTORY || state == GameState.GAME_OVER) {
+            drawEndScreen();
         }
     }
 
@@ -218,6 +241,82 @@ public class GameScreen extends ScreenAdapter {
         font.draw(batch, "Settings", settingsBtn.x + 60, settingsBtn.y + 33);
         font.draw(batch, "Main Menu", menuBtn.x + 48, menuBtn.y + 33);
         batch.end();
+    }
+
+    //game over and wins
+
+    public void triggerVictory() {
+        state = GameState.VICTORY;
+    }
+
+    public void triggerGameOver() {
+        state = GameState.GAME_OVER;
+    }
+
+    private void handleEndScreenClick() {
+        if (!Gdx.input.justTouched()) {
+            return;
+        }
+        touchPoint.set(Gdx.input.getX(), Gdx.input.getY());
+        hudViewport.unproject(touchPoint);
+
+        if (menuBtn.contains(touchPoint)) {
+            game.setScreen(new MenuScreen(game, null));
+        }
+    }
+
+    private void drawEndScreen() {
+        hudViewport.apply();
+        float w = hudViewport.getWorldWidth();
+        float h = hudViewport.getWorldHeight();
+
+        float btnW = 240f;
+        float btnH = 50f;
+        float centerX = (w - btnW) / 2f;
+        float centerY = h / 2f;
+
+        menuBtn.set(centerX, centerY - btnH, btnW, btnH);
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        shapeRenderer.setProjectionMatrix(hudViewport.getCamera().combined);
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+
+        shapeRenderer.setColor(0f, 0f, 0f, 0.65f);
+        shapeRenderer.rect(0, 0, w, h);
+
+        shapeRenderer.setColor(0.2f, 0.2f, 0.25f, 0.95f);
+        shapeRenderer.rect(menuBtn.x, menuBtn.y, menuBtn.width, menuBtn.height);
+
+        shapeRenderer.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+
+        String title = (state == GameState.VICTORY) ? "VICTORY!" : "GAME OVER";
+
+        batch.begin();
+        font.draw(batch, title, centerX + 35, centerY + 60);
+        font.draw(batch, "Main Menu", menuBtn.x + 48, menuBtn.y + 33);
+        batch.end();
+    }
+
+    private void handleCameraZoom(float delta) {
+        if (!(gameViewport.getCamera() instanceof OrthographicCamera)) {
+            return;
+        }
+        OrthographicCamera cam = (OrthographicCamera) gameViewport.getCamera();
+        float zoomSpeed = 1.0f;
+
+        if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.EQUALS)
+            || Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.PLUS)) {
+            cam.zoom -= zoomSpeed * delta; // приблизить
+        }
+        if (Gdx.input.isKeyPressed(com.badlogic.gdx.Input.Keys.MINUS)) {
+            cam.zoom += zoomSpeed * delta; // отдалить
+        }
+
+        // лимит зума
+        cam.zoom = MathUtils.clamp(cam.zoom, 0.5f, 2.0f);
+        cam.update();
     }
 
     @Override
