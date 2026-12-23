@@ -1,0 +1,92 @@
+<html>
+<head>
+<title>build.gradle</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #bcbec4;}
+.s1 { color: #bcbec4;}
+.s2 { color: #6aab73;}
+.s3 { color: #7a7e85;}
+.s4 { color: #2aacb8;}
+.s5 { color: #cf8e6d;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+build.gradle</font>
+</center></td></tr></table>
+<pre><span class="s0">buildscript </span><span class="s1">{</span>
+  <span class="s0">repositories </span><span class="s1">{</span>
+    <span class="s0">mavenCentral</span><span class="s1">()</span>
+    <span class="s0">gradlePluginPortal</span><span class="s1">()</span>
+    <span class="s0">mavenLocal</span><span class="s1">()</span>
+    <span class="s0">google</span><span class="s1">()</span>
+    <span class="s0">maven </span><span class="s1">{ </span><span class="s0">url </span><span class="s1">= </span><span class="s2">'https://central.sonatype.com/repository/maven-snapshots/' </span><span class="s1">}</span>
+  <span class="s1">}</span>
+  <span class="s0">dependencies </span><span class="s1">{</span>
+
+
+  <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s0">allprojects </span><span class="s1">{</span>
+  <span class="s0">apply plugin: </span><span class="s2">'eclipse'</span>
+  <span class="s0">apply plugin: </span><span class="s2">'idea'</span>
+
+  <span class="s3">// This allows you to &quot;Build and run using IntelliJ IDEA&quot;, an option in IDEA's Settings.</span>
+  <span class="s0">idea </span><span class="s1">{</span>
+    <span class="s0">module </span><span class="s1">{</span>
+      <span class="s0">outputDir </span><span class="s1">= </span><span class="s0">file</span><span class="s1">(</span><span class="s2">'build/classes/java/main'</span><span class="s1">)</span>
+      <span class="s0">testOutputDir </span><span class="s1">= </span><span class="s0">file</span><span class="s1">(</span><span class="s2">'build/classes/java/test'</span><span class="s1">)</span>
+    <span class="s1">}</span>
+  <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s0">configure</span><span class="s1">(</span><span class="s0">subprojects</span><span class="s1">) {</span>
+  <span class="s0">apply plugin: </span><span class="s2">'java-library'</span>
+  <span class="s0">java.sourceCompatibility </span><span class="s1">= </span><span class="s4">8</span>
+  <span class="s0">java.targetCompatibility </span><span class="s1">= </span><span class="s4">8</span>
+
+  <span class="s3">// From https://web.archive.org/web/20240901085440/https://lyze.dev/2021/04/29/libGDX-Internal-Assets-List/</span>
+  <span class="s3">// The article can be helpful when using assets.txt in your project.</span>
+  <span class="s0">tasks.register</span><span class="s1">(</span><span class="s2">'generateAssetList'</span><span class="s1">) {</span>
+    <span class="s0">inputs.dir</span><span class="s1">(</span><span class="s2">&quot;</span><span class="s0">$</span><span class="s1">{</span><span class="s0">project.rootDir</span><span class="s1">}</span><span class="s2">/assets/&quot;</span><span class="s1">)</span>
+    <span class="s3">// projectFolder/assets</span>
+    <span class="s0">File assetsFolder </span><span class="s1">= </span><span class="s5">new </span><span class="s0">File</span><span class="s1">(</span><span class="s2">&quot;</span><span class="s0">$</span><span class="s1">{</span><span class="s0">project.rootDir</span><span class="s1">}</span><span class="s2">/assets/&quot;</span><span class="s1">)</span>
+    <span class="s3">// projectFolder/assets/assets.txt</span>
+    <span class="s0">File assetsFile </span><span class="s1">= </span><span class="s5">new </span><span class="s0">File</span><span class="s1">(</span><span class="s0">assetsFolder, </span><span class="s2">&quot;assets.txt&quot;</span><span class="s1">)</span>
+    <span class="s3">// delete that file in case we've already created it</span>
+    <span class="s0">assetsFile.delete</span><span class="s1">()</span>
+
+    <span class="s3">// iterate through all files inside that folder</span>
+    <span class="s3">// convert it to a relative path</span>
+    <span class="s3">// and append it to the file assets.txt</span>
+    <span class="s0">fileTree</span><span class="s1">(</span><span class="s0">assetsFolder</span><span class="s1">)</span><span class="s0">.collect </span><span class="s1">{ </span><span class="s0">assetsFolder.relativePath</span><span class="s1">(</span><span class="s0">it</span><span class="s1">) }</span><span class="s0">.sort</span><span class="s1">()</span><span class="s0">.each </span><span class="s1">{</span>
+      <span class="s0">assetsFile.append</span><span class="s1">(</span><span class="s0">it </span><span class="s1">+ </span><span class="s2">&quot;</span><span class="s5">\n</span><span class="s2">&quot;</span><span class="s1">)</span>
+    <span class="s1">}</span>
+  <span class="s1">}</span>
+  <span class="s0">processResources.dependsOn </span><span class="s2">'generateAssetList'</span>
+
+  <span class="s0">compileJava </span><span class="s1">{</span>
+    <span class="s0">options.incremental </span><span class="s1">= </span><span class="s5">true</span>
+  <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s0">subprojects </span><span class="s1">{</span>
+  <span class="s0">version </span><span class="s1">= </span><span class="s2">&quot;</span><span class="s0">$projectVersion</span><span class="s2">&quot;</span>
+  <span class="s0">ext.appName </span><span class="s1">= </span><span class="s2">'MaxxingGame'</span>
+  <span class="s0">repositories </span><span class="s1">{</span>
+    <span class="s0">mavenCentral</span><span class="s1">()</span>
+    <span class="s3">// You may want to remove the following line if you have errors downloading dependencies.</span>
+    <span class="s0">mavenLocal</span><span class="s1">()</span>
+    <span class="s0">maven </span><span class="s1">{ </span><span class="s0">url </span><span class="s1">= </span><span class="s2">'https://central.sonatype.com/repository/maven-snapshots/' </span><span class="s1">}</span>
+    <span class="s0">maven </span><span class="s1">{ </span><span class="s0">url </span><span class="s1">= </span><span class="s2">'https://jitpack.io' </span><span class="s1">}</span>
+  <span class="s1">}</span>
+<span class="s1">}</span>
+
+<span class="s0">eclipse.project.name </span><span class="s1">= </span><span class="s2">'MaxxingGame' </span><span class="s1">+ </span><span class="s2">'-parent'</span>
+</pre>
+</body>
+</html>

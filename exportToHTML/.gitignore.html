@@ -1,0 +1,182 @@
+<html>
+<head>
+<title>.gitignore</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<style type="text/css">
+.s0 { color: #7a7e85;}
+.s1 { color: #bcbec4;}
+</style>
+</head>
+<body bgcolor="#191a1c">
+<table CELLSPACING=0 CELLPADDING=5 COLS=1 WIDTH="100%" BGCOLOR="#606060" >
+<tr><td><center>
+<font face="Arial, Helvetica" color="#000000">
+.gitignore</font>
+</center></td></tr></table>
+<pre><span class="s0">## Gradle:</span>
+<span class="s1">.gradle/</span>
+<span class="s1">gradle-app.setting</span>
+<span class="s1">/build/</span>
+<span class="s1">/android/build/</span>
+<span class="s1">/core/build/</span>
+<span class="s1">/lwjgl2/build/</span>
+<span class="s1">/lwjgl3/build/</span>
+<span class="s1">/html/build/</span>
+<span class="s1">/teavm/build/</span>
+<span class="s1">/ios/build/</span>
+<span class="s1">/ios-moe/build/</span>
+<span class="s1">/headless/build/</span>
+<span class="s1">/server/build/</span>
+<span class="s1">/shared/build/</span>
+
+<span class="s0">## Java:</span>
+<span class="s1">*.class</span>
+<span class="s1">*.war</span>
+<span class="s1">*.ear</span>
+<span class="s1">hs_err_pid*</span>
+<span class="s1">.attach_pid*</span>
+
+<span class="s0">## Android:</span>
+<span class="s1">/android/libs/armeabi-v7a/</span>
+<span class="s1">/android/libs/arm64-v8a/</span>
+<span class="s1">/android/libs/x86/</span>
+<span class="s1">/android/libs/x86_64/</span>
+<span class="s1">/android/gen/</span>
+<span class="s1">/android/out/</span>
+<span class="s1">local.properties</span>
+<span class="s1">com_crashlytics_export_strings.xml</span>
+
+<span class="s0">## Robovm:</span>
+<span class="s1">/ios/robovm-build/</span>
+
+<span class="s0">## iOS:</span>
+<span class="s1">/ios/xcode/*.xcodeproj/*</span>
+<span class="s1">!/ios/xcode/*.xcodeproj/xcshareddata</span>
+<span class="s1">!/ios/xcode/*.xcodeproj/project.pbxproj</span>
+<span class="s1">/ios/xcode/native/</span>
+<span class="s1">/ios/IOSLauncher.app</span>
+<span class="s1">/ios/IOSLauncher.app.dSYM</span>
+
+<span class="s0">## GWT:</span>
+<span class="s1">/html/war/</span>
+<span class="s1">/html/gwt-unitCache/</span>
+<span class="s1">.apt_generated/</span>
+<span class="s1">/html/war/WEB-INF/deploy/</span>
+<span class="s1">/html/war/WEB-INF/classes/</span>
+<span class="s1">.gwt/</span>
+<span class="s1">gwt-unitCache/</span>
+<span class="s1">www-test/</span>
+<span class="s1">.gwt-tmp/</span>
+
+<span class="s0">## TeaVM:</span>
+<span class="s0"># Not sure yet...</span>
+
+<span class="s0">## IntelliJ, Android Studio:</span>
+<span class="s1">.idea/</span>
+<span class="s1">*.ipr</span>
+<span class="s1">*.iws</span>
+<span class="s1">*.iml</span>
+
+<span class="s0">## Eclipse:</span>
+<span class="s1">.classpath</span>
+<span class="s1">.project</span>
+<span class="s1">.metadata/</span>
+<span class="s1">/android/bin/</span>
+<span class="s1">/core/bin/</span>
+<span class="s1">/lwjgl2/bin/</span>
+<span class="s1">/lwjgl3/bin/</span>
+<span class="s1">/html/bin/</span>
+<span class="s1">/teavm/bin/</span>
+<span class="s1">/ios/bin/</span>
+<span class="s1">/ios-moe/bin/</span>
+<span class="s1">/headless/bin/</span>
+<span class="s1">/server/bin/</span>
+<span class="s1">/shared/bin/</span>
+<span class="s1">*.tmp</span>
+<span class="s1">*.bak</span>
+<span class="s1">*.swp</span>
+<span class="s1">*~.nib</span>
+<span class="s1">.settings/</span>
+<span class="s1">.loadpath</span>
+<span class="s1">.externalToolBuilders/</span>
+<span class="s1">*.launch</span>
+
+
+<span class="s0">## NetBeans:</span>
+
+<span class="s1">/nbproject/private/</span>
+<span class="s1">/android/nbproject/private/</span>
+<span class="s1">/core/nbproject/private/</span>
+<span class="s1">/lwjgl2/nbproject/private/</span>
+<span class="s1">/lwjgl3/nbproject/private/</span>
+<span class="s1">/html/nbproject/private/</span>
+<span class="s1">/teavm/nbproject/private/</span>
+<span class="s1">/ios/nbproject/private/</span>
+<span class="s1">/ios-moe/nbproject/private/</span>
+<span class="s1">/headless/nbproject/private/</span>
+<span class="s1">/server/nbproject/private/</span>
+<span class="s1">/shared/nbproject/private/</span>
+
+<span class="s1">/nbbuild/</span>
+<span class="s1">/android/nbbuild/</span>
+<span class="s1">/core/nbbuild/</span>
+<span class="s1">/lwjgl2/nbbuild/</span>
+<span class="s1">/lwjgl3/nbbuild/</span>
+<span class="s1">/html/nbbuild/</span>
+<span class="s1">/teavm/nbbuild/</span>
+<span class="s1">/ios/nbbuild/</span>
+<span class="s1">/ios-moe/nbbuild/</span>
+<span class="s1">/headless/nbbuild/</span>
+<span class="s1">/server/nbbuild/</span>
+<span class="s1">/shared/nbbuild/</span>
+
+<span class="s1">/dist/</span>
+<span class="s1">/android/dist/</span>
+<span class="s1">/core/dist/</span>
+<span class="s1">/lwjgl2/dist/</span>
+<span class="s1">/lwjgl3/dist/</span>
+<span class="s1">/html/dist/</span>
+<span class="s1">/teavm/dist/</span>
+<span class="s1">/ios/dist/</span>
+<span class="s1">/ios-moe/dist/</span>
+<span class="s1">/headless/dist/</span>
+<span class="s1">/server/dist/</span>
+<span class="s1">/shared/dist/</span>
+
+<span class="s1">/nbdist/</span>
+<span class="s1">/android/nbdist/</span>
+<span class="s1">/core/nbdist/</span>
+<span class="s1">/lwjgl2/nbdist/</span>
+<span class="s1">/lwjgl3/nbdist/</span>
+<span class="s1">/html/nbdist/</span>
+<span class="s1">/teavm/nbdist/</span>
+<span class="s1">/ios/nbdist/</span>
+<span class="s1">/ios-moe/nbdist/</span>
+<span class="s1">/headless/nbdist/</span>
+<span class="s1">/server/nbdist/</span>
+<span class="s1">/shared/nbdist/</span>
+
+<span class="s1">nbactions.xml</span>
+<span class="s1">nb-configuration.xml</span>
+
+<span class="s0">## OS-Specific:</span>
+<span class="s1">.DS_Store</span>
+<span class="s1">Thumbs.db</span>
+
+<span class="s0">## Miscellaneous:</span>
+<span class="s1">*~</span>
+<span class="s1">*.*#</span>
+<span class="s1">*#*#</span>
+<span class="s1">/.kotlin/</span>
+<span class="s1">/assets/assets.txt</span>
+
+<span class="s0">## Special cases:</span>
+
+<span class="s0">## There is a resource-config.json file generated by nativeimage.gradle if you use Graal Native Image.</span>
+<span class="s0">## Some usage may need extra resource configuration in a different file with the same name.</span>
+<span class="s0">## You could also add that configuration to the text in nativeimage.gradle .</span>
+<span class="s0">## You should delete or comment out the next line if you have configuration in a different resource-config.json .</span>
+<span class="s1">**/resource-config.json</span>
+</pre>
+</body>
+</html>
