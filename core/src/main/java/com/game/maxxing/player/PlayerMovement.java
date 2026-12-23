@@ -52,7 +52,7 @@ public class PlayerMovement {
             dashTimeLeft = DASH_SECONDS;
             dashCooldownLeft = DASH_COOLDOWN_SECONDS;
         }
-        if (Gdx.input.isKeyJustPressed(downKey) && physics.isOnGround()) {
+        if ((Gdx.input.isKeyJustPressed(jumpKey) || Gdx.input.isKeyJustPressed(Input.Keys.UP)) && physics.isOnGround())  {
             dropThroughTimeLeft = DROP_THROUGH_SECONDS;
         }
         if (Gdx.input.isKeyJustPressed(jumpKey) && physics.isOnGround()) {
@@ -69,10 +69,10 @@ public class PlayerMovement {
      */
     private int readHorizontalInput() {
         int direction = 0;
-        if (Gdx.input.isKeyPressed(leftKey)) {
+        if (Gdx.input.isKeyPressed(leftKey) || Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
             direction--;
         }
-        if (Gdx.input.isKeyPressed(rightKey)) {
+        if (Gdx.input.isKeyPressed(rightKey) || Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
             direction++;
         }
         if (direction != 0) {
