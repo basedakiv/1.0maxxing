@@ -127,13 +127,13 @@ public class GameScreen extends ScreenAdapter {
 
         playerRect.set(player.getX(), player.getY(), TILE, TILE);
 
-        // Падение в пропасть
+        // падает в воду или пропасть
         if (player.getY() < -2f) {
             if (shieldTimer <= 0) {
                 player.takeDamage();
             }
             if (player.getLives() > 0) {
-                player.reset(level.playerSpawn.x, level.playerSpawn.y);
+                player.respawn(); //
             }
         }
 
@@ -157,7 +157,7 @@ public class GameScreen extends ScreenAdapter {
                     if (shieldTimer <= 0) {
                         player.takeDamage();
                         if (player.getLives() > 0) {
-                            player.reset(level.playerSpawn.x, level.playerSpawn.y);
+                            player.respawn(); //респавнится
                         }
                     }
                     break;

@@ -37,7 +37,6 @@ public class Lwjgl3Launcher {
         configuration.setWindowedMode(1920, 1080);
         configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
 
-
         return configuration;
     }
 }
