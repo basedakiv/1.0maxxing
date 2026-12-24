@@ -38,6 +38,7 @@ public class GameScreen extends ScreenAdapter {
     private float speedTimer = 0f;
     private float shieldTimer = 0f;
     private String statusMessage = "";
+    private boolean levelTransitioning = false;
 
     private final Rectangle playerRect = new Rectangle();
 
@@ -69,6 +70,7 @@ public class GameScreen extends ScreenAdapter {
     @Override
     public void render(float delta) {
         update(delta);
+        if (levelTransitioning) return;
 
         ScreenUtils.clear(Color.BLACK);
 
@@ -160,8 +162,22 @@ public class GameScreen extends ScreenAdapter {
                     }
                     break;
                 case EXIT:
-                    statusMessage = hasKey ? "LEVEL COMPLETE!" : "Find the key first!";
+                    if (hasKey && !levelTransitioning) {
+                        if (level.config.nextLevel != null && !level.config.nextLevel.isEmpty()) {
+                            levelTransitioning = true;
+                            String nextPath = level.config.nextLevel;
+                            Gdx.app.postRunnable(() -> {
+                                game.setScreen(new GameScreen(game, nextPath));
+                                dispose();
+                            });
+                        } else {
+                            statusMessage = "GAME COMPLETE! YOU WIN!";
+                        }
+                    } else if (!hasKey) {
+                        statusMessage = "Find the key first!";
+                    }
                     break;
+
             }
         }
     }

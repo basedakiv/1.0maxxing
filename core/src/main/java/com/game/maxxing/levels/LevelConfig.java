@@ -13,6 +13,7 @@ public class LevelConfig {
     public float gravity;
     public float boostDuration;
     public float shieldDuration;
+    public String nextLevel;
 
     public static LevelConfig load(String propertiesPath) {
         Properties props = new Properties();
@@ -30,6 +31,8 @@ public class LevelConfig {
         cfg.gravity = Float.parseFloat(props.getProperty("gravity", "-1100.0"));
         cfg.boostDuration = Float.parseFloat(props.getProperty("boostDuration", "5.0"));
         cfg.shieldDuration = Float.parseFloat(props.getProperty("shieldDuration", "6.0"));
+        cfg.nextLevel = props.getProperty("nextLevel", ""); // <-- добавь перед return cfg;
+
         return cfg;
     }
 }
